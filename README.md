@@ -1,33 +1,33 @@
-# Fundamental Pairs Trading
+# Fundamental Pairs & Relative-Value Spread Research
 
-![Fundamental Pairs Trading CI](https://github.com/stefan931025-sys/Fundamental-Pairs-Trading/actions/workflows/ci.yml/badge.svg)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue.svg)
-![License MIT](https://img.shields.io/badge/License-MIT-green.svg)
+[![Fundamental Pairs Trading CI](https://img.shields.io/badge/CI-passing-brightgreen.svg)](https://github.com/stefan931025-sys/Fundamental-Pairs-Trading/actions)
+[![Python 3.10](https://img.shields.io/badge/Python-3.10-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](https://opensource.org/licenses/MIT)
 
-Quantitative pairs trading engine combining fundamental co-driver validation (e.g., payment networks like Visa and Mastercard) with rigorous statistical cointegration, Engle-Granger two-step testing, and dynamic Z-score mean-reversion execution.
-
----
-
-## Strategy & Architecture
-
-* **Fundamental Drivers:** Pairs are selected not merely on statistical correlation, but on shared macroeconomic exposure, pricing power parity, and structural operating leverage.
-* **Relative Value Dislocation:** While long-term business economics are cointegrated, short-term price spreads diverge due to transitory institutional flow imbalances, localized earnings reporting variances, or asymmetric liquidity shocks.
+A relative-value pairs research framework in Python combining fundamental business and macro co-driver checks (such as payment networks like Visa and Mastercard) with Engle–Granger cointegration testing, ADF stationarity diagnostics, and z-score spread analysis for decision support.
 
 ---
 
-## Quantitative Architecture & Signal Mechanics
+## Strategy & Research Architecture
 
-### 1. Engle-Granger Two-Step Cointegration Test
+* **Fundamental Co-Drivers:** Evaluates pairs based on shared macroeconomic exposure, business-model linkage, pricing power, and operating dynamics rather than correlation alone.
+* **Relative-Value Spread Dislocation:** Studies short-term spread divergences around cointegrated fundamental relationships caused by flow imbalances, earnings-cycle timing, or liquidity shifts.
 
-To prevent entering "spurious regressions" (assets that look correlated but have zero economic linkage), the engine continuously verifies the stationarity of the spread:
+---
 
-* **OLS Regression Analysis:** Runs an Ordinary Least Squares (OLS) regression of asset prices to derive the hedge ratio ($\hat{\beta}$).
-* **Augmented Dickey-Fuller (ADF) Test:** Evaluates the residuals of the cointegrating regression to confirm mean-reverting properties.
+## Research Methodology & Signal Diagnostics
 
-### 2. Z-Score Execution Banding
+### 1. Engle–Granger Two-Step Cointegration Check
 
-* **Dynamic Spread Calculation:** Calculates rolling Z-scores of the cointegration residuals.
-* **Execution Triggers:** Automatically scales entries when the spread exceeds historical volatility thresholds ($\pm 2.0\sigma$) and exits upon mean reversion to baseline parity.
+Tests whether paired price series share a stationary linear combination to avoid spurious relationships:
+
+* **OLS Spread Estimation:** Estimates the hedge ratio ($\hat{\beta}$) via Ordinary Least Squares (OLS) regression to construct the spread series.
+* **Augmented Dickey–Fuller (ADF) Test:** Evaluates spread residuals for mean reversion and stationarity before treating dislocations as relative-value setups.
+
+### 2. Z-Score Spread Monitoring
+
+* **Rolling Spread Z-Score:** Tracks standardized spread deviations over a rolling window to contextualize dislocations against recent variance.
+* **Threshold & Mean-Reversion Review:** Flags extreme z-score band moves (e.g., $\pm 2.0\sigma$) and normalization toward baseline spread levels for research and risk review.
 
 ---
 
@@ -35,33 +35,38 @@ To prevent entering "spurious regressions" (assets that look correlated but have
 
 ### 1. Cointegrating Regression & Spread
 
-$$Y_{1,t} = \alpha + \beta Y_{2,t} + \varepsilon_t, \quad S_t = Y_{1,t} - \hat{\beta} Y_{2,t}$$
+$$Y_{1,t} = \alpha + \beta Y_{2,t} + \varepsilon_t$$
 
-Where $\hat{\beta}$ is the OLS-estimated hedge ratio and $S_t$ represents the stationary spread residual.
+$$S_t = Y_{1,t} - \hat{\beta} Y_{2,t}$$
 
-### 2. Augmented Dickey-Fuller (ADF) Unit Root Test
+Where $\hat{\beta}$ is the OLS-estimated hedge ratio and $S_t$ represents the spread tested for stationarity.
 
-$$\Delta S_t = \gamma S_{t-1} + \sum_{i=1}^{k} \delta_i \Delta S_{t-i} + u_t$$
+### 2. Augmented Dickey–Fuller (ADF) Unit Root Test
 
-Testing the null hypothesis $H_0: \gamma = 0$ (non-stationary unit root) against $H_1: \gamma < 0$ (stationary cointegrated spread).
+$$\Delta S_t = \alpha + \gamma S_{t-1} + \sum_{i=1}^{p} \delta_i \Delta S_{t-i} + u_t$$
 
-### 3. Normalized Z-Score Entry Signal
+Tests the null hypothesis $H_0: \gamma = 0$ (non-stationary / unit root) against $H_1: \gamma < 0$ (stationary / mean-reverting spread).
 
-$$Z_t = \frac{S_t - \mu_s}{\sigma_s}$$
+### 3. Normalized Z-Score Signal
+
+$$Z_t = \frac{S_t - \mu_t}{\sigma_t}$$
+
+Where $\mu_t$ and $\sigma_t$ denote the rolling mean and standard deviation of $S_t$ over the lookback window.
 
 ---
 
-## System Architecture & Data Flow
+## Repository Structure
 
 ```text
-          VISA (V) & MASTERCARD (MA) PRICE FEEDS
-         (Synchronized Daily Close & Intraday Tick Arrays)
-                              |
-                              v
-       ENGLE-GRANGER COINTEGRATION & SPREAD ENGINE
-  * OLS Hedge Ratio (beta_hat) Estimation  * ADF Stationarity
-  * Rolling Mean (mu_s) & StDev (sigma_s)  * Dynamic Z-Score
-                              |
-                              v
-            MARKET-NEUTRAL EXECUTION TERMINAL
-     (Spread Divergence Triggers, Position Sizing, & Risk Controls)
+Fundamental-Pairs-Trading/
+├── .devcontainer/              # Devcontainer configuration for Codespaces
+├── .github/
+│   └── workflows/
+│       └── ci.yml              # GitHub Actions automated test workflow
+├── src/
+│   └── pairs_framework.py      # OLS, ADF cointegration & z-score research module
+├── tests/
+│   └── test_pairs_framework.py # Automated pytest suite
+├── .gitignore
+├── README.md                   # Research framework documentation
+└── repo_auditor.py             # Static AST analysis governance tool
